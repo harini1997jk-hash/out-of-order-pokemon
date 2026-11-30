@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pokémon Explorer — Broken version</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="page">
+
+    <header class="page-header">
+      <div class="header-row">
+        <span class="version-badge broken">Broken version</span>
+        <!-- Switch between the two versions (each one is its own page and its own script.js) -->
+        <nav class="version-toggle" aria-label="Switch version">
+          <a href="../broken-version/index.html" class="toggle-option active-broken" aria-current="page">Broken</a>
+          <a href="../fixed-version/index.html" class="toggle-option">Fixed</a>
+        </nav>
+      </div>
+      <h1>Pokémon Explorer</h1>
+      <p class="subtitle">
+        Out of Order — Chain, Race, Recover.
+        This version shows <strong>every response the moment it arrives</strong>, even if you have
+        already picked a different Pokémon.
+      </p>
+    </header>
+
+    <!-- What the user picked. This is updated immediately, before any request finishes. -->
+    <section class="panel controls">
+      <div class="control">
+        <label for="pokemon-select">Choose a Pokémon</label>
+        <select id="pokemon-select">
+          <option value="" selected disabled>-- Select a Pokémon --</option>
+          <option value="25" data-name="pikachu">Pikachu</option>
+          <option value="133" data-name="eevee">Eevee</option>
+          <option value="4" data-name="charmander">Charmander</option>
+          <option value="1" data-name="bulbasaur">Bulbasaur</option>
+          <option value="7" data-name="squirtle">Squirtle</option>
+          <option value="94" data-name="gengar">Gengar</option>
+          <option value="143" data-name="snorlax">Snorlax</option>
+          <option value="missingno" data-name="missingno">MissingNo (does not exist — failure test)</option>
+        </select>
+      </div>
+
+      <div class="current-selection">
+        <span class="label">Current selection</span>
+        <strong id="current-selection">None</strong>
+      </div>
+    </section>
+
+    <!-- Loading indicator + "does the screen match the selection?" check -->
+    <section class="panel status-bar">
+      <div id="loading" class="loading hidden">
+        <span class="spinner"></span>
+        <span id="loading-text">Loading…</span>
+      </div>
+      <div id="match-status" class="match-status neutral">Nothing displayed yet</div>
+    </section>
+
+    <!-- Error messages + Retry -->
+    <section id="error-box" class="panel error-box hidden">
+      <ul id="error-list"></ul>
+      <button id="retry-button" type="button">Retry</button>
+    </section>
+
+    <!-- The received information. Each card says which Pokémon its data belongs to. -->
+    <section class="cards">
+      <article class="card" id="basic-section">
+        <header class="card-header">
+          <h2>Basic info</h2>
+          <span class="owner" id="basic-owner"></span>
+        </header>
+        <p class="request-info">Request 1 · /pokemon/{id} · no dependency</p>
+        <div class="card-body" id="basic-body"><p class="placeholder">Select a Pokémon to begin.</p></div>
+      </article>
+
+      <article class="card" id="species-section">
+        <header class="card-header">
+          <h2>Species</h2>
+          <span class="owner" id="species-owner"></span>
+        </header>
+        <p class="request-info">Request 2 · /pokemon-species/{name} · waits for request 1</p>
+        <div class="card-body" id="species-body"><p class="placeholder">—</p></div>
+      </article>
+
+      <article class="card" id="type-section">
+        <header class="card-header">
+          <h2>Type matchups</h2>
+          <span class="owner" id="type-owner"></span>
+        </header>
+        <p class="request-info">Request 3 · /type/{name} · waits for request 1, runs together with request 2</p>
+        <div class="card-body" id="type-body"><p class="placeholder">—</p></div>
+      </article>
+
+      <article class="card" id="evolution-section">
+        <header class="card-header">
+          <h2>Evolution chain</h2>
+          <span class="owner" id="evolution-owner"></span>
+        </header>
+        <p class="request-info">Request 4 · /evolution-chain/{id} · waits for request 2</p>
+        <div class="card-body" id="evolution-body"><p class="placeholder">—</p></div>
+      </article>
+
+      <article class="card" id="item-section">
+        <header class="card-header">
+          <h2>Evolution item</h2>
+          <span class="owner" id="item-owner"></span>
+        </header>
+        <p class="request-info">Request 5 · /item/{name} · waits for request 4 (only if an item is needed)</p>
+        <div class="card-body" id="item-body"><p class="placeholder">—</p></div>
+      </article>
+    </section>
+
+    <!-- A simple log of every request: when it started, when it finished, how long it took -->
+    <section class="panel log">
+      <header class="card-header">
+        <h2>Request log</h2>
+        <button id="clear-log-button" type="button" class="small-button">Clear</button>
+      </header>
+      <p class="request-info">Newest first. Times are measured by the page; use the Network panel as your main evidence.</p>
+      <ol id="request-log"></ol>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

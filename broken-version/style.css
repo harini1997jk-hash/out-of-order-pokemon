@@ -1,0 +1,438 @@
+/* Simple, minimal styling. Same file is used by both versions. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f4f5f7;
+  color: #1f2328;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* ---------- Header ---------- */
+
+.page-header h1 {
+  margin: 8px 0 4px;
+  font-size: 1.8rem;
+}
+
+.subtitle {
+  margin: 0 0 16px;
+  color: #57606a;
+}
+
+.version-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.version-badge.broken {
+  background: #cf222e;
+}
+
+.version-badge.fixed {
+  background: #1a7f37;
+}
+
+/* ---------- Panels and cards ---------- */
+
+.panel,
+.card {
+  background: #fff;
+  border: 1px solid #d0d7de;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 260px;
+}
+
+label {
+  font-weight: 600;
+}
+
+select {
+  font-size: 1rem;
+  padding: 8px 10px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.current-selection {
+  flex: 1 1 200px;
+  padding: 10px 14px;
+  background: #1f2328;
+  color: #fff;
+  border-radius: 8px;
+}
+
+.current-selection .label {
+  display: block;
+  font-size: 0.8rem;
+  color: #afb8c1;
+}
+
+.current-selection strong {
+  font-size: 1.2rem;
+}
+
+/* ---------- Status bar ---------- */
+
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0969da;
+  font-weight: 600;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #b6d4fe;
+  border-top-color: #0969da;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.match-status {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.match-status.neutral {
+  color: #57606a;
+  background: #f6f8fa;
+}
+
+.match-status.good {
+  color: #1a7f37;
+  background: #dafbe1;
+}
+
+.match-status.bad {
+  color: #cf222e;
+  background: #ffebe9;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- Errors ---------- */
+
+.error-box {
+  border-color: #ff8182;
+  background: #fff5f5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.error-box ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #cf222e;
+}
+
+button {
+  font-size: 0.95rem;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #0969da;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0550ae;
+}
+
+.small-button {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  background: #6e7781;
+}
+
+/* ---------- Data cards ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.cards .card {
+  margin-bottom: 0;
+}
+
+/* The Basic info card is wider because it holds the image */
+#basic-section {
+  grid-column: 1 / -1;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* "for: pikachu" label showing which Pokémon the data belongs to */
+.owner {
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f6f8fa;
+  color: #57606a;
+}
+
+.owner:empty {
+  display: none;
+}
+
+/* A card whose data belongs to a different Pokémon than the current selection */
+.card.mismatch {
+  border: 2px solid #cf222e;
+  background: #fff5f5;
+}
+
+.card.mismatch .owner {
+  background: #cf222e;
+  color: #fff;
+}
+
+.request-info {
+  margin: 4px 0 12px;
+  font-size: 0.8rem;
+  color: #6e7781;
+}
+
+.placeholder {
+  color: #6e7781;
+  font-style: italic;
+  margin: 0;
+}
+
+.section-error {
+  color: #cf222e;
+  margin: 0;
+}
+
+.basic-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.pokemon-image {
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  background: #f6f8fa;
+  border-radius: 10px;
+}
+
+.item-image {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.pokemon-name {
+  margin: 0;
+  font-size: 1.6rem;
+  text-transform: capitalize;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+.facts {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  margin-bottom: 4px;
+}
+
+.tag {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ddf4ff;
+  color: #0550ae;
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+
+.evolution-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evolution-stages li {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #f6f8fa;
+  text-transform: capitalize;
+}
+
+.evolution-stages .arrow {
+  background: none;
+  padding: 0;
+  color: #6e7781;
+}
+
+/* ---------- Request log ---------- */
+
+.log ol {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  max-height: 280px;
+  overflow-y: auto;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+.log li {
+  padding: 3px 0;
+  border-bottom: 1px solid #eaeef2;
+  word-break: break-word;
+}
+
+.log li.start {
+  color: #57606a;
+}
+
+.log li.done {
+  color: #1a7f37;
+}
+
+.log li.error {
+  color: #cf222e;
+}
+
+.log li.ignored {
+  color: #9a6700;
+}
+
+.log li.info {
+  color: #0550ae;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .page-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .pokemon-image {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+/* ---------- Broken / Fixed toggle ---------- */
+
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.version-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid #d0d7de;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.toggle-option {
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #57606a;
+  text-decoration: none;
+}
+
+.toggle-option:hover {
+  background: #f6f8fa;
+}
+
+/* The version you are currently on */
+.toggle-option.active-broken {
+  background: #cf222e;
+  color: #fff;
+}
+
+.toggle-option.active-fixed {
+  background: #1a7f37;
+  color: #fff;
+}

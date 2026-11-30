@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pokémon Explorer — Out of Order</title>
+  <link rel="stylesheet" href="broken-version/style.css" />
+</head>
+<body>
+  <!-- Landing page for the hosted site: links to the two versions. -->
+  <main class="page">
+    <header class="page-header">
+      <h1>Pokémon Explorer</h1>
+      <p class="subtitle">Out of Order — Chain, Race, Recover. Pick a version to open.</p>
+    </header>
+
+    <section class="cards">
+      <article class="card">
+        <header class="card-header">
+          <h2>Broken version</h2>
+          <span class="version-badge broken">No protection</span>
+        </header>
+        <p>Shows every response as soon as it arrives, so older answers can replace newer ones.</p>
+        <a class="toggle-option active-broken" href="broken-version/index.html">Open broken version</a>
+      </article>
+
+      <article class="card">
+        <header class="card-header">
+          <h2>Fixed version</h2>
+          <span class="version-badge fixed">Request ID</span>
+        </header>
+        <p>Same page and requests, but responses from older selections are ignored.</p>
+        <a class="toggle-option active-fixed" href="fixed-version/index.html">Open fixed version</a>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
