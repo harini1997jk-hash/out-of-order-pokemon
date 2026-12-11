@@ -50,6 +50,7 @@ const retryButton = document.getElementById("retry-button");
 const requestLog = document.getElementById("request-log");
 const logSummary = document.getElementById("log-summary");
 const clearLogButton = document.getElementById("clear-log-button");
+const timingBody = document.getElementById("timing-body");
 
 // The five cards on the page. Each one has "<key>-section", "<key>-body" and "<key>-owner" in the HTML.
 const SECTION_KEYS = ["basic", "species", "type", "evolution", "item"];
@@ -152,6 +153,80 @@ function logDisplayed(label, what) {
   addLog(`🟢 [${label}] ${what} displayed`, "displayed");
 }
 
+// ---------- Request timing table ----------
+
+// One record per request: when it started, how long it took, and how it ended.
+// All numbers come from performance.now() (real time measured by the page) or from the
+// server's own "x-delay-ms" response header. Nothing here is invented.
+const timings = [];
+const selectionStartTime = {}; // label -> time (performance.now()) when that selection began
+
+/** What a request has to wait for before it can start (see the request plan at the top). */
+function waitsFor(path) {
+  if (path.startsWith("/pokemon-species/")) return "basic info";
+  if (path.startsWith("/type/")) return "basic info (parallel)";
+  if (path.startsWith("/evolution-chain/")) return "species";
+  if (path.startsWith("/item/")) return "evolution chain";
+  return "nothing — starts first";
+}
+
+function addTiming(label, path, startTime) {
+  const timing = {
+    label,
+    path,
+    waits: waitsFor(path),
+    startOffset: Math.round(startTime - (selectionStartTime[label] ?? startTime)), // ms after the selection began
+    serverDelay: null, // the hub's x-delay-ms header, when it sends one
+    ms: null,          // total time of this request (filled in when it ends)
+    status: "pending", // pending | received | aborted | failed
+  };
+  timings.push(timing);
+  renderTimings();
+  return timing;
+}
+
+function finishTiming(timing, status, ms) {
+  timing.status = status;
+  timing.ms = ms;
+  renderTimings();
+}
+
+const STATUS_TEXT = { pending: "⏳ pending", received: "✔ received", aborted: "⛔ aborted", failed: "✖ failed" };
+const STATUS_CLASS = { pending: "pending", received: "done", aborted: "aborted", failed: "error" };
+
+/** Redraw the table. The bar shows where each request sits on its selection's timeline. */
+function renderTimings() {
+  // The bar scale for each selection = the end of its slowest request so far (at least 1 second).
+  const scale = {};
+  for (const t of timings) {
+    scale[t.label] = Math.max(scale[t.label] ?? 1000, t.startOffset + (t.ms ?? 0));
+  }
+
+  const rows = timings.map((t) => {
+    const bar = makeElement("span", null, `timing-bar ${STATUS_CLASS[t.status]}`);
+    bar.style.left = `${(t.startOffset / scale[t.label]) * 100}%`;
+    bar.style.width = `${Math.max(((t.ms ?? 0) / scale[t.label]) * 100, 1.5)}%`;
+    const track = makeElement("span", null, "timing-track");
+    track.append(bar);
+    const timelineCell = makeElement("td");
+    timelineCell.append(track);
+
+    const row = makeElement("tr");
+    row.append(
+      makeElement("td", t.label),
+      makeElement("td", t.path),
+      makeElement("td", t.waits),
+      makeElement("td", `${t.startOffset} ms`),
+      makeElement("td", t.serverDelay === null ? "—" : `${t.serverDelay} ms`),
+      makeElement("td", t.ms === null ? "…" : `${t.ms} ms`),
+      timelineCell,
+      makeElement("td", STATUS_TEXT[t.status], `status-${STATUS_CLASS[t.status]}`)
+    );
+    return row;
+  });
+  timingBody.replaceChildren(...rows);
+}
+
 // ---------- Fetching ----------
 
 /**
@@ -170,6 +245,7 @@ async function fetchJson(path, label, signal) {
   const elapsed = () => Math.round(performance.now() - startTime); // real measured time
   stats.sent++;
   const logLine = addLog(`⏳ [${label}] GET ${path} — request initiated, pending…`, "pending");
+  const timing = addTiming(label, path, startTime);
 
   // --- Step 1: send the request and wait for the response headers ---
   let response;
@@ -178,16 +254,23 @@ async function fetchJson(path, label, signal) {
   } catch (error) {
     if (isAbortError(error)) {
       stats.aborted++;
+      finishTiming(timing, "aborted", elapsed());
       updateLog(logLine, `⛔ [${label}] GET ${path} — Aborted due to new selection (after ${elapsed()} ms)`, "aborted");
       throw error; // keep the original AbortError so callers can recognise it
     }
     stats.failed++;
+    finishTiming(timing, "failed", elapsed());
     updateLog(logLine, `✖ [${label}] GET ${path} — API request failed: network error after ${elapsed()} ms`, "error");
     throw new Error(`Network error while loading ${path}. Check your connection.`, { cause: error });
   }
 
+  // The hub tells us how long it delayed this answer on purpose (a real header, not our guess).
+  const delayHeader = response.headers.get("x-delay-ms");
+  if (delayHeader !== null) timing.serverDelay = Number(delayHeader);
+
   if (!response.ok) {
     stats.failed++;
+    finishTiming(timing, "failed", elapsed());
     updateLog(logLine, `✖ [${label}] GET ${path} — API request failed: status ${response.status} after ${elapsed()} ms`, "error");
     throw new Error(`The server answered ${response.status} for ${path}.`);
   }
@@ -199,15 +282,18 @@ async function fetchJson(path, label, signal) {
   } catch (error) {
     if (isAbortError(error)) {
       stats.aborted++;
+      finishTiming(timing, "aborted", elapsed());
       updateLog(logLine, `⛔ [${label}] GET ${path} — Aborted due to new selection (while reading, after ${elapsed()} ms)`, "aborted");
       throw error;
     }
     stats.failed++;
+    finishTiming(timing, "failed", elapsed());
     updateLog(logLine, `✖ [${label}] GET ${path} — API request failed: unreadable response after ${elapsed()} ms`, "error");
     throw new Error(`The response for ${path} could not be read.`, { cause: error });
   }
 
   stats.received++;
+  finishTiming(timing, "received", elapsed());
   updateLog(logLine, `✔ [${label}] GET ${path} — response received (status ${response.status}) in ${elapsed()} ms`, "done");
   return data;
 }
@@ -501,6 +587,7 @@ async function loadPokemon(pokemonId, pokemonName) {
   latestRequestId = latestRequestId + 1;
   const requestId = latestRequestId;
   const label = `#${requestId} ${pokemonName}`;
+  selectionStartTime[label] = performance.now(); // time zero for this selection's timing rows
   addLog(`[${label}] New selection — Request ID ${requestId}, starting requests`, "info");
 
   clearErrors();
@@ -568,6 +655,8 @@ retryButton.addEventListener("click", () => {
 
 clearLogButton.addEventListener("click", () => {
   requestLog.replaceChildren();
+  timings.length = 0;
+  renderTimings();
   stats.sent = stats.received = stats.aborted = stats.ignored = stats.failed = 0;
   updateLogSummary();
 });

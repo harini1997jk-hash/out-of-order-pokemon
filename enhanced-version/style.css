@@ -503,3 +503,52 @@ button:hover {
 .compare-table th.col-broken   { border-top: 3px solid #cf222e; }
 .compare-table th.col-fixed    { border-top: 3px solid #1a7f37; }
 .compare-table th.col-enhanced { border-top: 3px solid #0969da; }
+
+/* ---------- Request timing table ---------- */
+
+.timing-wrap {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.timing-table {
+  font-size: 0.8rem;
+}
+
+.timing-table th,
+.timing-table td {
+  min-width: 0;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+
+.timing-table th:nth-child(7),
+.timing-table td:nth-child(7) {
+  min-width: 100px; /* room for the timeline bar */
+}
+
+.timing-track {
+  position: relative;
+  display: block;
+  height: 10px;
+  background: #eaeef2;
+  border-radius: 5px;
+}
+
+.timing-bar {
+  position: absolute;
+  top: 0;
+  height: 10px;
+  border-radius: 5px;
+  background: #8c959f;
+}
+
+.timing-bar.pending { background: #0969da; }
+.timing-bar.done    { background: #1a7f37; }
+.timing-bar.aborted { background: #6e40c9; }
+.timing-bar.error   { background: #cf222e; }
+
+.status-pending { color: #0969da; }
+.status-done    { color: #1a7f37; }
+.status-aborted { color: #6e40c9; }
+.status-error   { color: #cf222e; }

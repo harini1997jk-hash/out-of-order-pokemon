@@ -128,6 +128,29 @@
       <ol id="request-log"></ol>
     </section>
 
+    <!-- Real timings of every request: when it started, the server's delay, and the total time -->
+    <section class="panel">
+      <header class="card-header">
+        <h2>Request timing</h2>
+      </header>
+      <p class="request-info">
+        Times are measured by the page with <code>performance.now()</code>. "Started at" is counted from the moment
+        that selection began, so you can see each request wait for the one before it. "Server delay" is the hub's own
+        <code>x-delay-ms</code> header. The rest of "Duration" is network time.
+      </p>
+      <div class="table-wrap timing-wrap">
+        <table class="compare-table timing-table">
+          <thead>
+            <tr>
+              <th>Request ID</th><th>Request</th><th>Waits for</th><th>Started at</th>
+              <th>Server delay</th><th>Duration</th><th>Timeline</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="timing-body"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Version comparison -->
     <section class="panel">
       <header class="card-header">
