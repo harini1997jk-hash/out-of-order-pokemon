@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pokémon Explorer — Out of Order</title>
-  <link rel="stylesheet" href="broken-version/style.css" />
+  <link rel="stylesheet" href="enhanced-version/style.css" />
 </head>
 <body>
-  <!-- Landing page for the hosted site: links to the two versions. -->
+  <!-- Landing page for the hosted site: links to the three versions. -->
   <main class="page">
     <header class="page-header">
       <h1>Pokémon Explorer</h1>
@@ -32,6 +32,31 @@
         <p>Same page and requests, but responses from older selections are ignored.</p>
         <a class="toggle-option active-fixed" href="fixed-version/index.html">Open fixed version</a>
       </article>
+      <article class="card">
+        <header class="card-header">
+          <h2>Enhanced version</h2>
+          <span class="version-badge enhanced">Request ID + AbortController</span>
+        </header>
+        <p>Cancels the previous selection's pending requests and still ignores any stale result.</p>
+        <a class="toggle-option active-enhanced" href="enhanced-version/index.html">Open enhanced version</a>
+      </article>
+    </section>
+
+    <section class="panel">
+      <header class="card-header"><h2>Version comparison</h2></header>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr><th class="col-broken">Broken Version</th><th class="col-fixed">Fixed Version</th><th class="col-enhanced">Enhanced Version</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>No stale-response protection</td><td>Counter Method</td><td>Counter Method + AbortController</td></tr>
+            <tr><td>Displays outdated responses</td><td>Ignores outdated responses</td><td>Aborts pending fetches and ignores stale results</td></tr>
+            <tr><td>Previous requests continue</td><td>Previous requests continue</td><td>Previous pending fetches are aborted</td></tr>
+            <tr><td>Data consistency is not guaranteed</td><td>Maintains data consistency</td><td>Maintains data consistency and potentially reduces unnecessary network activity</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 </body>
