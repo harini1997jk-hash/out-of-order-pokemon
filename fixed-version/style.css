@@ -1,4 +1,4 @@
-/* Simple, minimal styling. Same file is used by both versions. */
+/* Simple, minimal styling. Same file is used by both versions, plus the Fixed version's log/timing/table additions at the bottom. */
 
 * {
   box-sizing: border-box;
@@ -436,3 +436,126 @@ button:hover {
   background: #1a7f37;
   color: #fff;
 }
+
+/* ======================================================================
+   FIXED VERSION ADDITIONS: log states, timing table, comparison table, checkbox
+   ====================================================================== */
+
+.abort-option {
+  margin-top: 4px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.checkbox-label input {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- Request log: one colour + one icon per state ---------- */
+
+.log li.pending,
+.log li.done,
+.log li.displayed,
+.log li.aborted,
+.log li.ignored,
+.log li.error {
+  padding-left: 8px;
+  border-left: 3px solid transparent;
+}
+
+.log li.pending   { color: #0969da; border-left-color: #0969da; }            /* ⏳ waiting for the server */
+.log li.done      { color: #57606a; border-left-color: #8c959f; }            /* ✔ response arrived */
+.log li.displayed { color: #1a7f37; border-left-color: #1a7f37; font-weight: 600; } /* ✔ shown on the page */
+.log li.aborted   { color: #6e40c9; border-left-color: #6e40c9; }            /* ⛔ cancelled on purpose */
+.log li.ignored   { color: #9a6700; border-left-color: #9a6700; }            /* ⚠ stale, thrown away */
+.log li.error     { color: #cf222e; border-left-color: #cf222e; }            /* ✖ real failure */
+
+.log-summary {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: #57606a;
+}
+
+/* ---------- Version comparison table ---------- */
+
+.table-wrap {
+  overflow-x: auto; /* keeps the page responsive on narrow screens */
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 8px 10px;
+  border: 1px solid #d0d7de;
+  text-align: left;
+  vertical-align: top;
+  min-width: 170px;
+}
+
+.compare-table th {
+  background: #f6f8fa;
+}
+
+.compare-table th.col-broken   { border-top: 3px solid #cf222e; }
+.compare-table th.col-fixed    { border-top: 3px solid #1a7f37; }
+.compare-table th.col-enhanced { border-top: 3px solid #0969da; }
+
+/* ---------- Request timing table ---------- */
+
+.timing-wrap {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.timing-table {
+  font-size: 0.8rem;
+}
+
+.timing-table th,
+.timing-table td {
+  min-width: 0;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+
+.timing-table th:nth-child(7),
+.timing-table td:nth-child(7) {
+  min-width: 100px; /* room for the timeline bar */
+}
+
+.timing-track {
+  position: relative;
+  display: block;
+  height: 10px;
+  background: #eaeef2;
+  border-radius: 5px;
+}
+
+.timing-bar {
+  position: absolute;
+  top: 0;
+  height: 10px;
+  border-radius: 5px;
+  background: #8c959f;
+}
+
+.timing-bar.pending { background: #0969da; }
+.timing-bar.done    { background: #1a7f37; }
+.timing-bar.aborted { background: #6e40c9; }
+.timing-bar.error   { background: #cf222e; }
+
+.status-pending { color: #0969da; }
+.status-done    { color: #1a7f37; }
+.status-aborted { color: #6e40c9; }
+.status-error   { color: #cf222e; }

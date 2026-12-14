@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pokémon Explorer — Out of Order</title>
-  <link rel="stylesheet" href="enhanced-version/style.css" />
+  <link rel="stylesheet" href="fixed-version/style.css" />
 </head>
 <body>
-  <!-- Landing page for the hosted site: links to the three versions. -->
+  <!-- Landing page for the hosted site: links to the two versions. -->
   <main class="page">
     <header class="page-header">
       <h1>Pokémon Explorer</h1>
@@ -27,18 +27,10 @@
       <article class="card">
         <header class="card-header">
           <h2>Fixed version</h2>
-          <span class="version-badge fixed">Request ID</span>
+          <span class="version-badge fixed">Request ID + optional AbortController</span>
         </header>
-        <p>Same page and requests, but responses from older selections are ignored.</p>
+        <p>Same page and requests, but responses from older selections are ignored. A checkbox adds an AbortController that also cancels the previous selection's pending requests.</p>
         <a class="toggle-option active-fixed" href="fixed-version/index.html">Open fixed version</a>
-      </article>
-      <article class="card">
-        <header class="card-header">
-          <h2>Enhanced version</h2>
-          <span class="version-badge enhanced">Request ID + AbortController</span>
-        </header>
-        <p>Cancels the previous selection's pending requests and still ignores any stale result.</p>
-        <a class="toggle-option active-enhanced" href="enhanced-version/index.html">Open enhanced version</a>
       </article>
     </section>
 
@@ -47,7 +39,7 @@
       <div class="table-wrap">
         <table class="compare-table">
           <thead>
-            <tr><th class="col-broken">Broken Version</th><th class="col-fixed">Fixed Version</th><th class="col-enhanced">Enhanced Version</th></tr>
+            <tr><th class="col-broken">Broken Version</th><th class="col-fixed">Fixed Version<br /><small>(checkbox off)</small></th><th class="col-enhanced">Fixed Version + AbortController<br /><small>(checkbox on)</small></th></tr>
           </thead>
           <tbody>
             <tr><td>No stale-response protection</td><td>Counter Method</td><td>Counter Method + AbortController</td></tr>

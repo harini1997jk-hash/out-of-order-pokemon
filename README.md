@@ -1,12 +1,11 @@
 # Out of Order — Chain, Race, Recover
 
-A small Pokémon Explorer, built three times with HTML, CSS and plain JavaScript:
+A small Pokémon Explorer, built twice with HTML, CSS and plain JavaScript:
 
 | Folder | What it does |
 |---|---|
 | `broken-version/` | Shows every response the moment it arrives. No stale-response protection. Older answers can overwrite newer ones. |
-| `fixed-version/` | Same page, same requests. Each selection gets a **request ID**, and any response that is not from the latest selection is ignored. |
-| `enhanced-version/` | Request ID **plus** an `AbortController`: the previous selection's pending fetches are cancelled, and the request ID still ignores anything stale. The log shows pending / received / displayed / aborted / ignored / failed states. |
+| `fixed-version/` | Same page, same requests. Each selection gets a **request ID**, and any response that is not from the latest selection is ignored. A **Use AbortController** checkbox (off by default) also cancels the previous selection's pending fetches. It adds a richer request log and a request timing table. |
 
 All data comes from the assignment API Hub, not the public PokéAPI:
 `https://api-hub-50046202742.development.catalystappsail.in/api/pokeapi`
@@ -27,11 +26,10 @@ Then open:
 
 - http://localhost:5500/broken-version/
 - http://localhost:5500/fixed-version/
-- http://localhost:5500/enhanced-version/
 
 (The VS Code "Live Server" extension also works.)
 
-**Switching versions:** use the **Broken | Fixed | Enhanced** toggle at the top right of either page. It opens the other folder's page, so the selection and request log start fresh. To keep the requests from both versions in the Network panel, tick **Preserve log**.
+**Switching versions:** use the **Broken | Fixed** toggle at the top right of either page. It opens the other folder's page, so the selection and request log start fresh. To keep the requests from both versions in the Network panel, tick **Preserve log**.
 
 ---
 

@@ -16,14 +16,14 @@
         <nav class="version-toggle" aria-label="Switch version">
           <a href="../broken-version/index.html" class="toggle-option">Broken</a>
           <a href="../fixed-version/index.html" class="toggle-option active-fixed" aria-current="page">Fixed</a>
-          <a href="../enhanced-version/index.html" class="toggle-option">Enhanced</a>
         </nav>
       </div>
       <h1>Pokémon Explorer</h1>
       <p class="subtitle">
         Out of Order — Chain, Race, Recover.
         This version gives every selection a <strong>request ID</strong> and throws away any
-        response that does not belong to the most recent selection.
+        response that does not belong to the most recent selection. Tick the checkbox to also use an
+        <strong>AbortController</strong> that cancels the previous selection's pending requests.
       </p>
     </header>
 
@@ -42,6 +42,11 @@
           <option value="143" data-name="snorlax">Snorlax</option>
           <option value="missingno" data-name="missingno">MissingNo (does not exist — failure test)</option>
         </select>
+        <label class="checkbox-label abort-option" for="use-abort">
+          <input type="checkbox" id="use-abort" />
+          Use AbortController
+        </label>
+        <span class="request-info">Off = request ID only. On = request ID + cancel the previous selection's pending fetches (applies from the next selection).</span>
       </div>
 
       <div class="current-selection">
@@ -113,14 +118,81 @@
       </article>
     </section>
 
-    <!-- A simple log of every request: when it started, when it finished, how long it took -->
+    <!-- A log of every request: its ID, its state, and the real time it took -->
     <section class="panel log">
       <header class="card-header">
         <h2>Request log</h2>
         <button id="clear-log-button" type="button" class="small-button">Clear</button>
       </header>
-      <p class="request-info">Newest first. Times are measured by the page; use the Network panel as your main evidence.</p>
+      <p class="request-info">
+        Newest first. Times are measured by the page; use the Network panel as your main evidence.<br />
+        ⏳ pending · ✔ response received · 🟢 displayed · ⛔ aborted · ⚠ stale ignored · ✖ failed
+      </p>
+      <p class="log-summary" id="log-summary">No requests yet</p>
       <ol id="request-log"></ol>
+    </section>
+
+    <!-- Real timings of every request: when it started, the server's delay, and the total time -->
+    <section class="panel">
+      <header class="card-header">
+        <h2>Request timing</h2>
+      </header>
+      <p class="request-info">
+        Times are measured by the page with <code>performance.now()</code>. "Started at" is counted from the moment
+        that selection began, so you can see each request wait for the one before it. "Server delay" is the hub's own
+        <code>x-delay-ms</code> header. The rest of "Duration" is network time.
+      </p>
+      <div class="table-wrap timing-wrap">
+        <table class="compare-table timing-table">
+          <thead>
+            <tr>
+              <th>Request ID</th><th>Request</th><th>Waits for</th><th>Started at</th>
+              <th>Server delay</th><th>Duration</th><th>Timeline</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="timing-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Version comparison -->
+    <section class="panel">
+      <header class="card-header">
+        <h2>Version comparison</h2>
+      </header>
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th class="col-broken">Broken Version</th>
+              <th class="col-fixed">Fixed Version<br /><small>(checkbox off)</small></th>
+              <th class="col-enhanced">Fixed Version + AbortController<br /><small>(checkbox on)</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>No stale-response protection</td>
+              <td>Counter Method</td>
+              <td>Counter Method + AbortController</td>
+            </tr>
+            <tr>
+              <td>Displays outdated responses</td>
+              <td>Ignores outdated responses</td>
+              <td>Aborts pending fetches and ignores stale results</td>
+            </tr>
+            <tr>
+              <td>Previous requests continue</td>
+              <td>Previous requests continue</td>
+              <td>Previous pending fetches are aborted</td>
+            </tr>
+            <tr>
+              <td>Data consistency is not guaranteed</td>
+              <td>Maintains data consistency</td>
+              <td>Maintains data consistency and potentially reduces unnecessary network activity</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
   </main>
